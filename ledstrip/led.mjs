@@ -3,13 +3,14 @@
 import fs from "node:fs";
 import { execSync } from "node:child_process";
 
-export const STRIPS = [60, 60]; // leds per strip, in de volgorde van de uitgangen in WLED (GPIO 47, 48)
+export const STRIPS = [178, 178]; // echte leds per strip (3 m min de afgeknipte), uitgangen GPIO 47 en 48
+const WLED = [180, 180]; // lengtes zoals ingesteld in WLED: bepalen waar strip 2 begint
 const KLEUR = [255, 130, 28]; // oranje, zoals de ster op de iPad
 const STAART = 8; // aantal leds dat nagloeit
 const FPS = 30;
 const STUK = 64; // de usb-ingang van de ESP32 vangt maar ±256 bytes tegelijk op
 
-const totaal = STRIPS.reduce((a, b) => a + b, 0);
+const totaal = WLED.reduce((a, b) => a + b, 0);
 const kop = Buffer.from([0x41, 0x64, 0x61, (totaal - 1) >> 8, (totaal - 1) & 0xff, ((totaal - 1) >> 8) ^ ((totaal - 1) & 0xff) ^ 0x55]);
 const pixels = Buffer.alloc(totaal * 3);
 const wacht = ms => new Promise(r => setTimeout(r, ms));
@@ -56,7 +57,7 @@ const lopend = [];
 let bezig = false;
 
 function teken({ strip, richting, t0, ms, kleur }, nu) {
-  const start = STRIPS.slice(0, strip).reduce((a, b) => a + b, 0);
+  const start = WLED.slice(0, strip).reduce((a, b) => a + b, 0);
   const n = STRIPS[strip];
   const kopPos = Math.min(1, (nu - t0) / ms) * (n + STAART);
   for (let i = 0; i < n; i++) {

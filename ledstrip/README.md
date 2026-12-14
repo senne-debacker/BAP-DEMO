@@ -5,7 +5,7 @@ Een lopend lichtje over de ledstrips, aangestuurd vanaf de laptop via de usb-kab
 ## Wat je nodig hebt
 
 - **ESP32-S3** (N16R8) met **WLED 16.0.1**, geïnstalleerd via install.wled.me.
-- **WS2813-ledstrips**, 5 V, 60 leds per meter.
+- **WS2813-ledstrips**, 5 V, 60 leds per meter. Per strip 3 meter aan elkaar gesoldeerd: 178 leds.
 - 2 weerstanden van **330 Ω**.
 
 ## Aansluiten
@@ -14,17 +14,20 @@ Een lopend lichtje over de ledstrips, aangestuurd vanaf de laptop via de usb-kab
 |---|---|
 | Geel (data, DI) | via 330 Ω naar **GPIO 47** (strip 1) of **GPIO 48** (strip 2) |
 | Zwart | **GND** |
-| Rood | **3V3** voorlopig. Op **5V** zodra de pads **IN-OUT** dichtgesoldeerd zijn |
-| Wit (backup, BI) | GND, of los laten |
+| Rood | **5V IN**. Werkt pas als de pads **IN-OUT** op de ESP32 dichtgesoldeerd zijn |
+| Wit (backup, BI) | los laten: in de Grove-kabel niet aangesloten |
 
-Steek de usb-kabel in de poort waarlangs WLED luistert. Op de Mac verschijnt die als `/dev/cu.usbmodem1101`. De andere poort geeft wel stroom, maar geen data.
+Steek de usb-kabel in de poort waarlangs WLED luistert. Op de Mac verschijnt die als `/dev/cu.usbmodem…` met enkel cijfers. De andere poort geeft wel stroom, maar geen data.
+
+Strips aan elkaar: einde vorige strip → begin volgende strip. **+5V→+5V, DO→DI, GND→GND**, BO→BI mag. Knip aan een knippunt (de ovale pads met een streepje): de uiteinden zitten vol siliconen.
 
 ## WLED-instellingen
 
-- Uitgang 1: GPIO 47, 60 leds. Uitgang 2: GPIO 48, 60 leds. Type: WS281x.
-- Segment 0 = strip 1 (leds 0–59), segment 1 = strip 2 (leds 60–119).
-- Stroomgrens: 300 mA, zolang de strips op 3V3 hangen.
-- Opstartpreset 1, "Krabbels donker": alles uit.
+- Uitgang 1: GPIO 47, 180 leds. Uitgang 2: GPIO 48, start 180, 180 leds. Type: WS281x.
+- `WLED` in `led.mjs` volgt deze lengtes; `STRIPS` telt de echte leds (178).
+- Stroomgrens: 1000 mA in totaal, 500 mA per uitgang. Hoger trekt meer dan de usb-poort van een laptop graag geeft.
+- Helderheid 255. Opstartpreset 1, "Krabbels donker": alles uit.
+- Geen wifinetwerk ingesteld: zoekt WLED een netwerk dat er niet is, dan staat hij telkens even stil en geeft het lichtje kleine glitches. Instellingen aanpassen kan via het eigen netwerk **WLED-AP** (wachtwoord `wled1234`), op 4.3.2.1.
 
 ## Starten
 
@@ -32,19 +35,12 @@ Steek de usb-kabel in de poort waarlangs WLED luistert. Op de Mac verschijnt die
 node 5-demos/ledstrip/server.mjs
 ```
 
-Open op je gsm het adres dat de server toont, bijvoorbeeld `http://192.168.0.187:8090`. De gsm moet op hetzelfde wifi zitten als de laptop.
+Open op je gsm het adres dat de server toont, bijvoorbeeld `http://172.20.10.5:8090`. De gsm moet op hetzelfde netwerk zitten als de laptop, bijvoorbeeld de hotspot van de gsm zelf.
 
 Op de pagina:
 - **In** en **Uit** per strip of voor allebei samen;
 - een kleur kiezen;
 - de duur instellen.
-
-## Na het solderen (3 m per strip)
-
-1. Zet `STRIPS` in `led.mjs` op `[180, 180]`, en de lengte van beide uitgangen in WLED ook op 180.
-2. Zet de stroomgrens in WLED hoger, ongeveer 1500 mA, zodra rood op 5V zit.
-3. Test opnieuw of het lichtje zonder flikkeren loopt. Elk beeld wordt dan groter.
-   Flikkert het, verhoog dan de pauze tussen de stukjes in `stuur()`.
 
 ## Hoe het werkt
 
